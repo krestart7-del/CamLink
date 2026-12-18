@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CamLink — LNCT Bhopal Campus & Club Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen">
+
+  <!-- LNCT Enrollment Verification & Registration Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            CL
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight">CamLink</h1>
+            <p class="text-xs text-slate-500">LNCT Group of Colleges, Bhopal</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-100">
+          O(1) Indexed
+        </span>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-5 text-sm font-medium">
+        <button id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white dark:bg-slate-900 shadow-sm text-brand-600 font-semibold">
+          Student Sign In
+        </button>
+        <button id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-slate-600 dark:text-slate-300">
+          New Registration
+        </button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">LNCT Enrollment Number</label>
+          <input id="login-enrollment" type="text" required placeholder="e.g., 0103CS231045"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm uppercase focus:outline-none focus:border-brand-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Password</label>
+          <input id="login-password" type="password" required placeholder="Enter your password"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-brand-600" />
+        </div>
+        <p id="login-error" class="hidden text-xs text-rose-600 font-medium"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition">
+          Verify & Enter Portal
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Full Name</label>
+          <input id="reg-name" type="text" required placeholder="e.g., Kritika Sharma"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-brand-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">LNCT Enrollment No. (0103 / 0157 / 0176)</label>
+          <input id="reg-enrollment" type="text" required placeholder="e.g., 0103CS231045"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm uppercase focus:outline-none focus:border-brand-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Branch</label>
+            <select id="reg-branch" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+              <option value="CSE">CSE</option>
+              <option value="CSE-AIML">CSE (AI & ML)</option>
+              <option value="IT">IT</option>
+              <option value="ECE">ECE</option>
+              <option value="EX">EX</option>
+              <option value="ME">ME</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Create Password</label>
+            <input id="reg-password" type="password" required minlength="4" placeholder="Min 4 chars"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-brand-600" />
+          </div>
+        </div>
+        <p id="reg-error" class="hidden text-xs text-rose-600 font-medium"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition">
+          Register LNCT Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full lg:w-64 bg-white dark:bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between shrink-0">
+      <div>
+        <div class="flex items-center justify-between lg:justify-start gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold">CL</div>
+            <div>
+              <h2 class="font-bold text-base leading-none">CamLink</h2>
+              <span class="text-[11px] text-slate-500">LNCT Bhopal Hub</span>
+            </div>
+          </div>
+          <button onclick="toggleDarkMode()" title="Toggle Theme" class="lg:hidden px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
+            Theme
+          </button>
+        </div>
+
+        <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0 text-sm font-medium">
+          <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn active-nav flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-left whitespace-nowrap">
+            <span>Dashboard</span>
+          </button>
+          <button onclick="switchView('clubs')" id="nav-clubs" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-left whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <span>Clubs & Portals</span>
+          </button>
+          <button onclick="switchView('events')" id="nav-events" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-left whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <span>Events & Programs</span>
+          </button>
+          <button onclick="switchView('timetable')" id="nav-timetable" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-left whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <span>Weekly Timetable</span>
+          </button>
+          <button onclick="switchView('admin')" id="nav-admin" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-left whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <span>Admin Registry</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Profile & Session Controls -->
+      <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+          <p id="sidebar-user-name" class="text-xs font-bold truncate">Student</p>
+          <p id="sidebar-user-meta" class="text-[11px] text-slate-500 truncate">0103 • CSE</p>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 text-xs">
+          <button onclick="openPasswordModal()" class="px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">
+            Password
+          </button>
+          <button onclick="toggleDarkMode()" class="hidden lg:block px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">
+            Theme
+          </button>
+          <button onclick="logoutUser()" class="col-span-2 px-2.5 py-2 rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-300 hover:bg-rose-100 font-semibold">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+
+      <!-- VIEW 1: DASHBOARD (SELF-TRACKING OF CLUBS & EVENTS) -->
+      <section id="view-dashboard" class="space-y-6">
+        <div class="bg-gradient-to-r from-brand-600 to-indigo-700 rounded-2xl p-6 text-white shadow-sm">
+          <p class="text-xs uppercase tracking-wider text-indigo-200 font-semibold">LNCT Student Academic & Campus Hub</p>
+          <h2 id="dash-welcome" class="text-2xl font-bold mt-1">Welcome back!</h2>
+          <p id="dash-subtitle" class="text-sm text-indigo-100 mt-1">Track your joined clubs, club workspaces, event passes, and weekly lecture schedule.</p>
+        </div>
+
+        <!-- Real-time Metrics (No Fake Numbers) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <p class="text-xs font-semibold uppercase text-slate-500">My Joined Clubs</p>
+            <p id="stat-my-clubs" class="text-3xl font-bold mt-1">0</p>
+            <p class="text-xs text-slate-400 mt-1">Active memberships</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <p class="text-xs font-semibold uppercase text-slate-500">My Event Passes</p>
+            <p id="stat-my-passes" class="text-3xl font-bold mt-1">0</p>
+            <p class="text-xs text-slate-400 mt-1">Program registrations</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <p class="text-xs font-semibold uppercase text-slate-500">Verified Clubs</p>
+            <p id="stat-verified-clubs" class="text-3xl font-bold mt-1">0</p>
+            <p class="text-xs text-slate-400 mt-1">Approved LNCT clubs</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <p class="text-xs font-semibold uppercase text-slate-500">Timetable Slots</p>
+            <p id="stat-tt-count" class="text-3xl font-bold mt-1">0</p>
+            <p class="text-xs text-slate-400 mt-1">Uploaded lectures</p>
+          </div>
+        </div>
+
+        <!-- My Club Memberships & Activities -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold">My Club Registrations & Portals</h3>
+              <p class="text-xs text-slate-500">See every club you joined or manage, and open its individual club portal.</p>
+            </div>
+            <button onclick="switchView('clubs')" class="text-xs font-semibold text-brand-600 hover:underline">
+              Explore All Clubs →
+            </button>
+          </div>
+          <div id="my-clubs-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- My Digital Event Passes -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold">My Digital Event Passes</h3>
+              <p class="text-xs text-slate-500">Verified passes linked to your LNCT Enrollment Number.</p>
+            </div>
+            <button onclick="switchView('events')" class="text-xs font-semibold text-brand-600 hover:underline">
+              Browse Events →
+            </button>
+          </div>
+          <div id="my-passes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CLUBS DIRECTORY & INDIVIDUAL CLUB PORTALS -->
+      <section id="view-clubs" class="hidden space-y-6">
+
+        <!-- A. Clubs Directory List -->
+        <div id="clubs-directory-wrapper" class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-bold">LNCT Clubs & Individual Portals</h2>
+              <p class="text-xs text-slate-500">Join verified clubs, check your registrations, or open a club's individual portal.</p>
+            </div>
+            <button onclick="openRegisterClubModalGuarded()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm self-start sm:self-auto">
+              + Register New Club
+            </button>
+          </div>
+
+          <!-- Club Filter Pills -->
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <button onclick="setClubFilter('all')" id="club-filter-all" class="px-3.5 py-1.5 rounded-full bg-brand-600 text-white">
+              Verified Clubs
+            </button>
+            <button onclick="setClubFilter('joined')" id="club-filter-joined" class="px-3.5 py-1.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              My Joined Clubs
+            </button>
+            <button onclick="setClubFilter('managed')" id="club-filter-managed" class="px-3.5 py-1.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              Clubs I Created / Manage
+            </button>
+          </div>
+
+          <div id="clubs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- B. Individual Club Portal Workspace (Opens when clicking "Open Club Portal") -->
+        <div id="single-club-workspace" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="closeClubPortal()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+              ← Back to All Clubs
+            </button>
+            <span id="cp-oversight-badge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+              Master Admin Oversight Active
+            </span>
+          </div>
+
+          <!-- Individual Club Hero Header -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span id="cp-category" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-indigo-300">Technical</span>
+                  <span id="cp-verified-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Verified Club</span>
+                </div>
+                <h2 id="cp-title" class="text-2xl font-bold">Club Title</h2>
+                <p id="cp-desc" class="text-sm text-slate-500 mt-1">Club description</p>
+                <p id="cp-meta" class="text-xs text-slate-400 mt-2">Club Admin: Name • 0 Registered Members</p>
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button id="cp-join-btn" onclick="toggleJoinActiveClub()" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700">
+                  Join Club
+                </button>
+              </div>
+            </div>
+
+            <!-- Individual Club Portal Sub-Navigation -->
+            <div class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold">
+              <button onclick="switchClubPortalTab('overview')" id="cp-btn-overview" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white">
+                Overview, Notices & Programs
+              </button>
+              <button onclick="switchClubPortalTab('members')" id="cp-btn-members" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                Registered Members (<span id="cp-member-tab-count">0</span>)
+              </button>
+              <button onclick="switchClubPortalTab('manage')" id="cp-btn-manage" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                Club Admin Controls
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 1: Overview, Notices & Club Events -->
+          <div id="cp-tab-overview" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+              <h3 class="text-base font-bold mb-1">Club Announcements & Updates</h3>
+              <p class="text-xs text-slate-500 mb-4">Official updates published by this club's admin.</p>
+              <div id="cp-notices-list" class="space-y-3"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+              <h3 class="text-base font-bold mb-1">Programs & Events by This Club</h3>
+              <p class="text-xs text-slate-500 mb-4">See events organized under this club and your registration status.</p>
+              <div id="cp-events-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 2: Registered Members Roster (For Club Admin & Master Admin) -->
+          <div id="cp-tab-members" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+            <div class="mb-4">
+              <h3 class="text-base font-bold">Registered Club Members Directory</h3>
+              <p class="text-xs text-slate-500">Full visibility for the Club Admin and LNCT Master Admin.</p>
+            </div>
+            <div id="cp-members-content"></div>
+          </div>
+
+          <!-- Sub-Tab 3: Club Admin Workspace Controls -->
+          <div id="cp-tab-manage" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+            <div id="cp-manage-content"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: EVENTS & PROGRAMS (SEPARATE SECTION) -->
+      <section id="view-events" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold">Campus Events & Programs</h2>
+            <p class="text-xs text-slate-500">Standalone section for all verified LNCT events, hackathons, and workshops.</p>
+          </div>
+          <button onclick="openHostEventPortalGuarded()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm self-start sm:self-auto">
+            + Host Event / Program
+          </button>
+        </div>
+
+        <!-- Event Filter Tabs -->
+        <div class="flex flex-wrap gap-2 text-xs font-semibold">
+          <button onclick="setEventFilter('verified')" id="evt-filter-verified" class="px-3.5 py-1.5 rounded-full bg-brand-600 text-white">
+            Verified Events
+          </button>
+          <button onclick="setEventFilter('registered')" id="evt-filter-registered" class="px-3.5 py-1.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            My Registered Events
+          </button>
+          <button onclick="setEventFilter('mine')" id="evt-filter-mine" class="px-3.5 py-1.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            Events I Hosted
+          </button>
+        </div>
+
+        <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- VIEW 4: WEEKLY TIMETABLE -->
+      <section id="view-timetable" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold">Weekly Teacher Lecture Timetable</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Upload your section's <code class="font-mono">.csv</code> or <code class="font-mono">.json</code> schedule to unlock lecture slots and faculty filters.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="downloadSampleTimetableCSV()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+              Sample CSV
+            </button>
+            <label class="cursor-pointer px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+              Upload CSV / JSON
+              <input type="file" accept=".csv,.json" onchange="handleTimetableUpload(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div id="tt-controls" class="hidden flex flex-wrap items-center gap-3">
+          <select id="tt-day-filter" onchange="renderTimetable()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium">
+            <option value="ALL">All Days</option>
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+          </select>
+          <select id="tt-faculty-filter" onchange="renderTimetable()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium">
+            <option value="ALL">All Faculty Members</option>
+          </select>
+        </div>
+
+        <div id="tt-container" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6"></div>
+      </section>
+
+      <!-- VIEW 5: MASTER ADMIN REGISTRY & OVERSIGHT -->
+      <section id="view-admin" class="hidden space-y-6">
+        <!-- Master Admin Session Banner -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold">Master Admin Registry & Oversight</h2>
+              <span id="admin-auth-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                Locked (PIN Required)
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Verify or rectify clubs and events, inspect any individual club portal, manage student Host Toggles, or reset data.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="admin-unlock-btn" onclick="unlockAdminSession()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-brand-600 text-white text-xs font-semibold">
+              Unlock Admin (PIN)
+            </button>
+            <button onclick="resetAllPortalData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">
+              Reset All Data to 0
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. Club Verification & Master Oversight Table -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold">Club Verification & Individual Portal Oversight</h3>
+              <p class="text-xs text-slate-500">Approve newly registered clubs, rectify details, or click <strong>Inspect Portal</strong> to monitor members & notices inside any club.</p>
+            </div>
+            <span id="pending-clubs-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 self-start">
+              0 Pending Review
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500">
+                  <th class="py-3 px-3">Club Name</th>
+                  <th class="py-3 px-3">Category</th>
+                  <th class="py-3 px-3">Club Lead (ID)</th>
+                  <th class="py-3 px-3">Members</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right">Master Admin Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-clubs-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Event & Program Verification Queue -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold">Events & Programs Verification Queue</h3>
+              <p class="text-xs text-slate-500">Verify authenticity, rectify details before publishing, or delete unauthorized listings.</p>
+            </div>
+            <span id="pending-events-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 self-start">
+              0 Pending Review
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500">
+                  <th class="py-3 px-3">Club / Organizer</th>
+                  <th class="py-3 px-3">Event Title</th>
+                  <th class="py-3 px-3">Date & Venue</th>
+                  <th class="py-3 px-3">Created By</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right">Admin Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-events-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Registered Student Directory & Host Toggle -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold">Registered Student Directory (<span id="admin-user-count">0</span>)</h3>
+              <p class="text-xs text-slate-500">Toggle <strong>Host Permission</strong> to authorize specific club leads to register clubs and host events.</p>
+            </div>
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 self-start">
+              Import Class CSV
+              <input type="file" accept=".csv" onchange="handleBulkCSVImport(event)" class="hidden" />
+            </label>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500">
+                  <th class="py-3 px-3">Enrollment No.</th>
+                  <th class="py-3 px-3">Student Name</th>
+                  <th class="py-3 px-3">Campus / Branch</th>
+                  <th class="py-3 px-3">Password</th>
+                  <th class="py-3 px-3">Host Permission</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Register New Club Modal -->
+  <div id="register-club-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+      <h3 class="text-lg font-bold mb-1">Register New Campus Club</h3>
+      <p class="text-xs text-slate-500 mb-4">Creates an individual club portal. Master Admin verification is required before public listing.</p>
+      <form onsubmit="handleRegisterClub(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Club Name</label>
+          <input id="club-reg-name" type="text" required placeholder="e.g., LNCT AI & Data Science Society" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Category</label>
+          <select id="club-reg-category" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+            <option value="Technical & Coding">Technical & Coding</option>
+            <option value="Cultural & Arts">Cultural & Arts</option>
+            <option value="Sports & Fitness">Sports & Fitness</option>
+            <option value="Entrepreneurship & Innovation">Entrepreneurship & Innovation</option>
+            <option value="Social & NSS">Social & NSS</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Club Mission & Activities</label>
+          <textarea id="club-reg-desc" rows="3" required placeholder="Describe what students will learn and build in this club..." class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeRegisterClubModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700">Register Club</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rectify Club Modal (Master Admin) -->
+  <div id="rectify-club-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+      <h3 class="text-lg font-bold mb-1">Rectify Club Details</h3>
+      <p class="text-xs text-slate-500 mb-4">Edit club name, category, or description before verifying.</p>
+      <input type="hidden" id="rectify-club-id" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Club Name</label>
+          <input id="rectify-club-name" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Category</label>
+          <input id="rectify-club-category" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Description</label>
+          <textarea id="rectify-club-desc" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeRectifyClubModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+        <button onclick="saveRectifiedClub()" class="px-4 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700">Save & Verify Club</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host Event Modal -->
+  <div id="host-event-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+      <h3 class="text-lg font-bold mb-1">Host Club / Campus Event</h3>
+      <p class="text-xs text-slate-500 mb-4">Submissions by Club Leads go to Master Admin Verification before public listing.</p>
+      <form onsubmit="handleHostEvent(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="host-club-id" value="" />
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Organizing Club / Department</label>
+          <input id="host-club" type="text" required placeholder="e.g., LNCT Coding & Robotics Club" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Event Title</label>
+          <input id="host-title" type="text" required placeholder="e.g., HackLNCT 2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Date & Time</label>
+            <input id="host-date" type="text" required placeholder="e.g., 24 Dec, 10:30 AM" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Venue</label>
+            <input id="host-venue" type="text" required placeholder="e.g., Vikram Sarabhai Hall" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Description</label>
+          <textarea id="host-desc" rows="2" required placeholder="Short summary of eligibility, rules, or prizes..." class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeHostModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700">Submit Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rectify Event Modal (Admin) -->
+  <div id="rectify-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+      <h3 class="text-lg font-bold mb-1">Rectify Event / Program Details</h3>
+      <p class="text-xs text-slate-500 mb-4">Correct spelling, venue, or schedule details before marking as Verified.</p>
+      <input type="hidden" id="rectify-event-id" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Club Name</label>
+          <input id="rectify-club" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Event Title</label>
+          <input id="rectify-title" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Date & Time</label>
+            <input id="rectify-date" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Venue</label>
+            <input id="rectify-venue" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeRectifyModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+        <button onclick="saveRectifiedEvent()" class="px-4 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700">Save & Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Self-Service Change Password Modal -->
+  <div id="password-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+      <h3 class="text-base font-bold mb-1">Change Account Password</h3>
+      <p class="text-xs text-slate-500 mb-4">Update your CamLink password immediately.</p>
+      <form onsubmit="handleChangePassword(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Current Password</label>
+          <input id="old-pass" type="password" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">New Password</label>
+          <input id="new-pass" type="password" required minlength="4" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent" />
+        </div>
+        <p id="pass-msg" class="hidden text-xs font-medium"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closePasswordModal()" class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Close</button>
+          <button type="submit" class="px-3.5 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
